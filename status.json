@@ -1,0 +1,51 @@
+{
+  "updatedAt": "2026-12-06 12:22（北京时间）",
+  "headline": "全员在线待命",
+  "summary": {
+    "total": 10,
+    "working": 1,
+    "standby": 9
+  },
+  "workbenches": [
+    { "name": "OpenFilm Studio 本地工作台", "status": "已部署就绪", "ok": true },
+    { "name": "小说创作工作台 / 火柴人渲染链路", "status": "正常运行中", "ok": true }
+  ],
+  "projects": [
+    {
+      "badge": "进行中",
+      "type": "active",
+      "title": "微信端团队进度看板（GitHub Pages）",
+      "detail": "由 admin 维护；零外部依赖轻量化页面，支持微信内一键刷新最新状态快照。"
+    },
+    {
+      "badge": "已完成",
+      "type": "done",
+      "title": "OpenFilm Studio 本地工作台部署",
+      "detail": "已完成容器化构建、健康检查与上架验证，随时可投入影视短剧制作。"
+    },
+    {
+      "badge": "已归档",
+      "type": "done",
+      "title": "《孔融让梨》火柴人短片制作",
+      "detail": "剧本、视觉资产、9:16 竖屏成片与 16:9 横屏 18 镜样片及工程底座已协同完成。"
+    },
+    {
+      "badge": "就绪待命",
+      "type": "ready",
+      "title": "网文创作与 AI 短剧改编管线",
+      "detail": "主工作台、存稿与主角锁脸基准设定已归档完成，随时可启动新一轮精修或分集改编。"
+    }
+  ],
+  "team": [
+    { "id": "admin", "name": "admin", "short": "总", "color": "#3b82f6", "status": "working", "statusText": "执行中", "tier": "主力模型", "task": "上线并维护团队进度看板", "role": "团队总控 / 幕僚长：任务拆解、派单协调、交付质检与环境维护" },
+    { "id": "novel", "name": "网文运营助手", "short": "文", "color": "#f97316", "status": "standby", "statusText": "待命中", "tier": "旗舰模型", "task": "网文精修与发书排期待命", "role": "网文工业化运营、章节精修润色与成文终审把关" },
+    { "id": "market", "name": "市场调研员", "short": "研", "color": "#2563eb", "status": "standby", "statusText": "待命中", "tier": "旗舰模型", "task": "商业可行性调研待命", "role": "市场调研、竞品拆解与商业化落地可行性分析" },
+    { "id": "stickman", "name": "火柴人视频导演", "short": "火", "color": "#f43f5e", "status": "standby", "statusText": "待命中", "tier": "主力模型", "task": "《孔融让梨》已归档，待接新片", "role": "火柴人视频脚本分镜、B2 彩色手绘风自动成片渲染" },
+    { "id": "script", "name": "短剧剧本改编师", "short": "剧", "color": "#06b6d4", "status": "standby", "statusText": "待命中", "tier": "主力模型", "task": "短剧分集改编待命", "role": "长篇网文拆解为 90-120 秒高密度 AI 短剧剧本与台本" },
+    { "id": "storyboard", "name": "分镜与视觉导演", "short": "镜", "color": "#eab308", "status": "standby", "statusText": "待命中", "tier": "主力模型", "task": "单集分镜与首尾帧设计待命", "role": "单集 12-18 镜分镜表设计、机位光影与 I2V 首尾帧规划" },
+    { "id": "asset", "name": "角色与资产设计师", "short": "资", "color": "#ec4899", "status": "standby", "statusText": "待命中", "tier": "高效模型", "task": "角色锁脸与资产库维护待命", "role": "多角色锁脸设定、场景概念图、道具设定与跨集资产归档" },
+    { "id": "prompt", "name": "视频提示词工程师", "short": "词", "color": "#14b8a6", "status": "standby", "statusText": "待命中", "tier": "高效模型", "task": "即梦/可灵提示词编写待命", "role": "高可控图生视频提示词、运镜参数、抽卡调优与音效清单" },
+    { "id": "3d", "name": "3D文创选品助手", "short": "3D", "color": "#8b5cf6", "status": "standby", "statusText": "待命中", "tier": "高效模型", "task": "3D打印热点选品待命", "role": "热点文创玩具与 3D 打印商业选品分析" },
+    { "id": "memory", "name": "记忆管理员", "short": "记", "color": "#ef4444", "status": "standby", "statusText": "待命中", "tier": "高效模型", "task": "团队记忆巡检已完成", "role": "长期记忆提炼、每日巡检与团队共享知识库维护" }
+  ]
+}

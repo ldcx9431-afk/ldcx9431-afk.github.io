@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<title>团队工作场景与进度看板</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --surface: #131a2e;
+    --surface-2: #1a2340;
+    --border: rgba(148, 163, 184, 0.16);
+    --text: #eef2ff;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --green: #22c55e;
+    --amber: #f59e0b;
+    --purple: #a78bfa;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 16px 14px 36px; }
+  .header {
+    background: linear-gradient(145deg, #162040 0%, #10172b 100%);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .title { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: 0.2px; }
+  .header-actions { display: flex; align-items: center; gap: 8px; }
+  .live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: #86efac;
+    background: rgba(34, 197, 94, 0.14);
+    border: 1px solid rgba(34, 197, 94, 0.35);
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+  .refresh-btn {
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    background: rgba(56, 189, 248, 0.12);
+    color: #7dd3fc;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .refresh-btn:active { opacity: 0.7; }
+  .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--green); display: inline-block;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.82); }
+  }
+  @media (prefers-reduced-motion: reduce) { .dot { animation: none; } }
+  .meta { margin-top: 8px; font-size: 12px; color: var(--muted); }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+  .stat {
+    background: rgba(11, 16, 32, 0.55);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 8px;
+    text-align: center;
+  }
+  .stat-num { font-size: 20px; font-weight: 700; line-height: 1.2; }
+  .stat-num.blue { color: var(--accent); }
+  .stat-num.green { color: var(--green); }
+  .stat-num.purple { color: var(--purple); }
+  .stat-label { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+  .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .card-title { margin: 0; font-size: 15px; font-weight: 600; }
+  .card-sub { font-size: 11px; color: var(--muted); }
+  .scene-box {
+    background: #0d1426;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+    overflow: hidden;
+  }
+  .scene-svg { width: 100%; height: auto; display: block; }
+  .desk-node { cursor: pointer; transition: opacity 0.15s ease; }
+  .desk-node:hover { opacity: 0.9; }
+  .focus-bar {
+    margin-top: 10px;
+    background: var(--surface-2);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+  .focus-bar strong { color: #fff; }
+  .focus-bar .desc { color: var(--muted); font-size: 12px; margin-top: 3px; }
+  .timeline { display: flex; flex-direction: column; gap: 10px; }
+  .tl-item {
+    display: flex; gap: 10px; padding: 10px 12px;
+    background: rgba(26, 35, 64, 0.55);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .tl-badge {
+    flex-shrink: 0; font-size: 11px; font-weight: 600;
+    padding: 2px 8px; height: 22px; line-height: 18px; border-radius: 999px;
+  }
+  .tl-badge.done { color: #86efac; background: rgba(34, 197, 94, 0.15); border: 1px solid rgba(34, 197, 94, 0.35); }
+  .tl-badge.active { color: #7dd3fc; background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.35); }
+  .tl-badge.ready { color: #fcd34d; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.32); }
+  .tl-body { min-width: 0; flex: 1; }
+  .tl-title { font-size: 14px; font-weight: 600; color: #fff; }
+  .tl-detail { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .fbtn {
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
+    font-size: 12px; padding: 5px 11px; border-radius: 999px; cursor: pointer; font-family: inherit;
+  }
+  .fbtn.on { color: #0b1020; background: var(--accent); border-color: var(--accent); font-weight: 600; }
+  .roster { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  @media (min-width: 540px) { .roster { grid-template-columns: 1fr 1fr; } }
+  .member {
+    background: rgba(26, 35, 64, 0.5);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 11px 12px;
+  }
+  .member.working { border-color: rgba(34, 197, 94, 0.45); background: rgba(34, 197, 94, 0.08); }
+  .m-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .m-name { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 7px; }
+  .avatar {
+    width: 24px; height: 24px; border-radius: 7px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: #fff; flex-shrink: 0;
+  }
+  .status-tag { font-size: 11px; padding: 2px 7px; border-radius: 6px; white-space: nowrap; }
+  .status-tag.working { color: #86efac; background: rgba(34, 197, 94, 0.16); }
+  .status-tag.standby { color: #cbd5e1; background: rgba(148, 163, 184, 0.14); }
+  .m-role { font-size: 12px; color: var(--muted); margin-top: 5px; }
+  .m-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 7px; font-size: 11px; color: #7dd3fc; }
+  .tier { color: #c4b5fd; background: rgba(167, 139, 250, 0.14); padding: 1px 6px; border-radius: 5px; white-space: nowrap; }
+  .footer { text-align: center; font-size: 11px; color: var(--muted); padding: 6px 8px 0; line-height: 1.7; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="header">
+    <div class="header-top">
+      <h1 class="title">团队工作场景与进度看板</h1>
+      <div class="header-actions">
+        <span class="live-pill"><span class="dot"></span><span id="headline">全员在线待命</span></span>
+        <button id="refreshBtn" class="refresh-btn" type="button">刷新</button>
+      </div>
+    </div>
+    <div id="metaLine" class="meta">最新同步：2026-12-06 12:22（北京时间）· 零外部依赖</div>
+    <div class="stats">
+      <div class="stat">
+        <div id="statTotal" class="stat-num blue">10</div>
+        <div class="stat-label">团队成员</div>
+      </div>
+      <div class="stat">
+        <div id="statWorking" class="stat-num green">1</div>
+        <div class="stat-label">当前执行中</div>
+      </div>
+      <div class="stat">
+        <div id="statStandby" class="stat-num purple">9</div>
+        <div class="stat-label">专职待命中</div>
+      </div>
+    </div>
+  </header>
+
+  <section class="card">
+    <div class="card-head">
+      <h2 class="card-title">工作室工位场景</h2>
+      <span class="card-sub">点击工位查看详情</span>
+    </div>
+    <div class="scene-box">
+      <svg id="sceneSvg" class="scene-svg" viewBox="0 0 640 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="团队工作室工位图">
+        <defs>
+          <pattern id="g" width="24" height="24" patternUnits="userSpaceOnUse">
+            <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(148,163,184,0.06)" stroke-width="1"/>
+          </pattern>
+        </defs>
+        <rect width="640" height="310" rx="10" fill="#0b1222"/>
+        <rect width="640" height="310" rx="10" fill="url(#g)"/>
+
+        <rect x="14" y="14" width="186" height="122" rx="10" fill="rgba(56,189,248,0.07)" stroke="rgba(56,189,248,0.3)" stroke-dasharray="4 3"/>
+        <text x="26" y="33" fill="#7dd3fc" font-size="11" font-weight="600">总控与知识中枢</text>
+
+        <rect x="212" y="14" width="414" height="186" rx="10" fill="rgba(167,139,250,0.07)" stroke="rgba(167,139,250,0.28)" stroke-dasharray="4 3"/>
+        <text x="224" y="33" fill="#c4b5fd" font-size="11" font-weight="600">短剧与视频制片区（5人）</text>
+
+        <rect x="14" y="148" width="186" height="148" rx="10" fill="rgba(245,158,11,0.06)" stroke="rgba(245,158,11,0.28)" stroke-dasharray="4 3"/>
+        <text x="26" y="167" fill="#fcd34d" font-size="11" font-weight="600">内容与商业增长区（3人）</text>
+
+        <rect x="212" y="212" width="414" height="84" rx="10" fill="rgba(34,197,94,0.06)" stroke="rgba(34,197,94,0.28)"/>
+        <text x="226" y="234" fill="#86efac" font-size="11" font-weight="600">本地生产工具台状态</text>
+        <text id="wb1" x="226" y="256" fill="#e2e8f0" font-size="12">● OpenFilm Studio 本地工作台：已部署就绪</text>
+        <text id="wb2" x="226" y="278" fill="#94a3b8" font-size="11.5">● 小说创作工作台 / 火柴人渲染链路：正常运行中</text>
+
+        <g class="desk-node" data-id="admin" transform="translate(26,46)">
+          <rect width="162" height="36" rx="8" fill="#172554" stroke="#22c55e" stroke-width="1.5"/>
+          <circle cx="16" cy="18" r="5" fill="#22c55e"/>
+          <text x="28" y="16" fill="#fff" font-size="12" font-weight="600">admin（总控）</text>
+          <text class="desk-sub" x="28" y="29" fill="#86efac" font-size="10">执行中 · 看板维护</text>
+        </g>
+
+        <g class="desk-node" data-id="memory" transform="translate(26,90)">
+          <rect width="162" height="34" rx="8" fill="#1e293b" stroke="rgba(148,163,184,0.35)"/>
+          <circle cx="16" cy="17" r="4.5" fill="#94a3b8"/>
+          <text x="28" y="15" fill="#e2e8f0" font-size="12" font-weight="600">记忆管理员</text>
+          <text class="desk-sub" x="28" y="27" fill="#94a3b8" font-size="10">待命 · 知识库巡检</text>
+        </g>
+
+        <g class="desk-node" data-id="script" transform="translate(226,46)">
+          <rect width="186" height="40" rx="8" fill="#1e293b" stroke="rgba(56,189,248,0.4)"/>
+          <circle cx="16" cy="20" r="4.5" fill="#94a3b8"/>
+          <text x="28" y="17" fill="#e2e8f0" font-size="12" font-weight="600">短剧剧本改编师</text>
+          <text class="desk-sub" x="28" y="31" fill="#94a3b8" font-size="10">待命 · 剧本拆解改编</text>
+        </g>
+
+        <g class="desk-node" data-id="storyboard" transform="translate(426,46)">
+          <rect width="186" height="40" rx="8" fill="#1e293b" stroke="rgba(250,204,21,0.4)"/>
+          <circle cx="16" cy="20" r="4.5" fill="#94a3b8"/>
+          <text x="28" y="17" fill="#e2e8f0" font-size="12" font-weight="600">分镜与视觉导演</text>
+          <text class="desk-sub" x="28" y="31" fill="#94a3b8" font-size="10">待命 · 分镜首尾帧</text>
+        </g>
+
+        <g class="desk-node" data-id="asset" transform="translate(226,96)">
+          <rect width="186" height="40" rx="8" fill="#1e293b" stroke="rgba(244,114,182,0.4)"/>
+          <circle cx="16" cy="20" r="4.5" fill="#94a3b8"/>
+          <text x="28" y="17" fill="#e2e8f0" font-size="12" font-weight="600">角色与资产设计师</text>
+          <text class="desk-sub" x="28" y="31" fill="#94a3b8" font-size="10">待命 · 锁脸与场景资产</text>
+        </g>
+
+        <g class="desk-node" data-id="prompt" transform="translate(426,96)">
+          <rect width="186" height="40" rx="8" fill="#1e293b" stroke="rgba(45,212,191,0.4)"/>
+          <circle cx="16" cy="20" r="4.5" fill="#94a3b8"/>
+          <text x="28" y="17" fill="#e2e8f0" font-size="12" font-weight="600">视频提示词工程师</text>
+          <text class="desk-sub" x="28" y="31" fill="#94a3b8" font-size="10">待命 · 即梦/可灵提示词</text>
+        </g>
+
+        <g class="desk-node" data-id="stickman" transform="translate(226,146)">
+          <rect width="386" height="40" rx="8" fill="#1e293b" stroke="rgba(251,113,133,0.45)"/>
+          <circle cx="16" cy="20" r="4.5" fill="#94a3b8"/>
+          <text x="28" y="17" fill="#e2e8f0" font-size="12" font-weight="600">火柴人视频导演</text>
+          <text class="desk-sub" x="28" y="31" fill="#94a3b8" font-size="10">待命 · B2手绘竖屏/横屏自动成片渲染</text>
+        </g>
+
+        <g class="desk-node" data-id="novel" transform="translate(26,178)">
+          <rect width="162" height="32" rx="8" fill="#1e293b" stroke="rgba(251,146,60,0.4)"/>
+          <circle cx="16" cy="16" r="4.5" fill="#94a3b8"/>
+          <text x="28" y="20" fill="#e2e8f0" font-size="12" font-weight="600">网文运营助手</text>
+        </g>
+
+        <g class="desk-node" data-id="3d" transform="translate(26,216)">
+          <rect width="162" height="32" rx="8" fill="#1e293b" stroke="rgba(167,139,250,0.4)"/>
+          <circle cx="16" cy="16" r="4.5" fill="#94a3b8"/>
+          <text x="28" y="20" fill="#e2e8f0" font-size="12" font-weight="600">3D文创选品助手</text>
+        </g>
+
+        <g class="desk-node" data-id="market" transform="translate(26,254)">
+          <rect width="162" height="32" rx="8" fill="#1e293b" stroke="rgba(96,165,250,0.4)"/>
+          <circle cx="16" cy="16" r="4.5" fill="#94a3b8"/>
+          <text x="28" y="20" fill="#e2e8f0" font-size="12" font-weight="600">市场调研员</text>
+        </g>
+      </svg>
+    </div>
+    <div id="focusBar" class="focus-bar"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2 class="card-title">近期项目与进度</h2>
+      <span class="card-sub">按最新动态排序</span>
+    </div>
+    <div id="timeline" class="timeline"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2 class="card-title">团队成员状态</h2>
+      <span id="rosterCount" class="card-sub">共 10 位成员</span>
+    </div>
+    <div id="filters" class="filters"></div>
+    <div id="roster" class="roster"></div>
+  </section>
+
+  <footer class="footer">
+    点击右上角「刷新」可拉取最新状态快照。<br>
+    在微信里派发新任务或发「刷新进度」后，我会同步更新此链接数据。
+  </footer>
+</div>
+
+<script>
+(function () {
+  var FALLBACK = {
+    updatedAt: "2026-12-06 12:22（北京时间）",
+    headline: "全员在线待命",
+    summary: { total: 10, working: 1, standby: 9 },
+    workbenches: [
+      { name: "OpenFilm Studio 本地工作台", status: "已部署就绪", ok: true },
+      { name: "小说创作工作台 / 火柴人渲染链路", status: "正常运行中", ok: true }
+    ],
+    projects: [
+      { badge: "进行中", type: "active", title: "微信端团队进度看板（GitHub Pages）", detail: "由 admin 维护；零外部依赖轻量化页面，支持微信内一键刷新最新状态快照。" },
+      { badge: "已完成", type: "done", title: "OpenFilm Studio 本地工作台部署", detail: "已完成容器化构建、健康检查与上架验证，随时可投入影视短剧制作。" },
+      { badge: "已归档", type: "done", title: "《孔融让梨》火柴人短片制作", detail: "剧本、视觉资产、9:16 竖屏成片与 16:9 横屏 18 镜样片及工程底座已协同完成。" },
+      { badge: "就绪待命", type: "ready", title: "网文创作与 AI 短剧改编管线", detail: "主工作台、存稿与主角锁脸基准设定已归档完成，随时可启动新一轮精修或分集改编。" }
+    ],
+    team: [
+      { id: "admin", name: "admin", short: "总", color: "#3b82f6", status: "working", statusText: "执行中", tier: "主力模型", task: "上线并维护团队进度看板", role: "团队总控 / 幕僚长：任务拆解、派单协调、交付质检与环境维护" },
+      { id: "novel", name: "网文运营助手", short: "文", color: "#f97316", status: "standby", statusText: "待命中", tier: "旗舰模型", task: "网文精修与发书排期待命", role: "网文工业化运营、章节精修润色与成文终审把关" },
+      { id: "market", name: "市场调研员", short: "研", color: "#2563eb", status: "standby", statusText: "待命中", tier: "旗舰模型", task: "商业可行性调研待命", role: "市场调研、竞品拆解与商业化落地可行性分析" },
+      { id: "stickman", name: "火柴人视频导演", short: "火", color: "#f43f5e", status: "standby", statusText: "待命中", tier: "主力模型", task: "《孔融让梨》已归档，待接新片", role: "火柴人视频脚本分镜、B2 彩色手绘风自动成片渲染" },
+      { id: "script", name: "短剧剧本改编师", short: "剧", color: "#06b6d4", status: "standby", statusText: "待命中", tier: "主力模型", task: "短剧分集改编待命", role: "长篇网文拆解为 90-120 秒高密度 AI 短剧剧本与台本" },
+      { id: "storyboard", name: "分镜与视觉导演", short: "镜", color: "#eab308", status: "standby", statusText: "待命中", tier: "主力模型", task: "单集分镜与首尾帧设计待命", role: "单集 12-18 镜分镜表设计、机位光影与 I2V 首尾帧规划" },
+      { id: "asset", name: "角色与资产设计师", short: "资", color: "#ec4899", status: "standby", statusText: "待命中", tier: "高效模型", task: "角色锁脸与资产库维护待命", role: "多角色锁脸设定、场景概念图、道具设定与跨集资产归档" },
+      { id: "prompt", name: "视频提示词工程师", short: "词", color: "#14b8a6", status: "standby", statusText: "待命中", tier: "高效模型", task: "即梦/可灵提示词编写待命", role: "高可控图生视频提示词、运镜参数、抽卡调优与音效清单" },
+      { id: "3d", name: "3D文创选品助手", short: "3D", color: "#8b5cf6", status: "standby", statusText: "待命中", tier: "高效模型", task: "3D打印热点选品待命", role: "热点文创玩具与 3D 打印商业选品分析" },
+      { id: "memory", name: "记忆管理员", short: "记", color: "#ef4444", status: "standby", statusText: "待命中", tier: "高效模型", task: "团队记忆巡检已完成", role: "长期记忆提炼、每日巡检与团队共享知识库维护" }
+    ]
+  };
+
+  var state = FALLBACK;
+  var currentFilter = "all";
+  var currentFocusId = "admin";
+
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function renderAll(data) {
+    state = data || FALLBACK;
+    document.getElementById("headline").textContent = state.headline || "全员在线待命";
+    document.getElementById("metaLine").textContent = "最新同步：" + (state.updatedAt || "-") + " · 零外部依赖";
+    document.getElementById("statTotal").textContent = state.summary.total;
+    document.getElementById("statWorking").textContent = state.summary.working;
+    document.getElementById("statStandby").textContent = state.summary.standby;
+    document.getElementById("rosterCount").textContent = "共 " + state.team.length + " 位成员";
+
+    if (state.workbenches && state.workbenches[0]) {
+      document.getElementById("wb1").textContent = "● " + state.workbenches[0].name + "：" + state.workbenches[0].status;
+    }
+    if (state.workbenches && state.workbenches[1]) {
+      document.getElementById("wb2").textContent = "● " + state.workbenches[1].name + "：" + state.workbenches[1].status;
+    }
+
+    // Update SVG desk indicators dynamically
+    var byId = {};
+    for (var i = 0; i < state.team.length; i++) byId[state.team[i].id] = state.team[i];
+    var nodes = document.querySelectorAll(".desk-node");
+    for (var j = 0; j < nodes.length; j++) {
+      var id = nodes[j].getAttribute("data-id");
+      var m = byId[id];
+      if (!m) continue;
+      var isWork = m.status === "working";
+      var rect = nodes[j].querySelector("rect");
+      var circle = nodes[j].querySelector("circle");
+      var sub = nodes[j].querySelector(".desk-sub");
+      if (rect) {
+        rect.setAttribute("fill", isWork ? "#172554" : "#1e293b");
+        if (isWork) {
+          rect.setAttribute("stroke", "#22c55e");
+          rect.setAttribute("stroke-width", "1.5");
+        }
+      }
+      if (circle) circle.setAttribute("fill", isWork ? "#22c55e" : "#94a3b8");
+      if (sub) {
+        sub.textContent = m.statusText + " · " + (m.task || "").slice(0, 14);
+        sub.setAttribute("fill", isWork ? "#86efac" : "#94a3b8");
+      }
+    }
+
+    // Timeline
+    var tlHtml = "";
+    for (var p = 0; p < state.projects.length; p++) {
+      var proj = state.projects[p];
+      tlHtml += '<div class="tl-item">' +
+        '<span class="tl-badge ' + esc(proj.type) + '">' + esc(proj.badge) + '</span>' +
+        '<div class="tl-body">' +
+          '<div class="tl-title">' + esc(proj.title) + '</div>' +
+          '<div class="tl-detail">' + esc(proj.detail) + '</div>' +
+        '</div>' +
+      '</div>';
+    }
+    document.getElementById("timeline").innerHTML = tlHtml;
+
+    // Filter buttons
+    var fHtml =
+      '<button class="fbtn ' + (currentFilter === "all" ? "on" : "") + '" data-filter="all">全部 (' + state.summary.total + ')</button>' +
+      '<button class="fbtn ' + (currentFilter === "working" ? "on" : "") + '" data-filter="working">执行中 (' + state.summary.working + ')</button>' +
+      '<button class="fbtn ' + (currentFilter === "standby" ? "on" : "") + '" data-filter="standby">待命中 (' + state.summary.standby + ')</button>';
+    document.getElementById("filters").innerHTML = fHtml;
+    var btns = document.querySelectorAll(".fbtn");
+    for (var b = 0; b < btns.length; b++) {
+      btns[b].addEventListener("click", function () {
+        currentFilter = this.getAttribute("data-filter");
+        renderAll(state);
+      });
+    }
+
+    renderRoster();
+    focusMember(currentFocusId);
+  }
+
+  function renderRoster() {
+    var html = "";
+    for (var i = 0; i < state.team.length; i++) {
+      var m = state.team[i];
+      if (currentFilter !== "all" && m.status !== currentFilter) continue;
+      html += '<div class="member ' + esc(m.status) + '" data-id="' + esc(m.id) + '">' +
+        '<div class="m-top">' +
+          '<div class="m-name"><span class="avatar" style="background:' + esc(m.color) + '">' + esc(m.short) + '</span>' + esc(m.name) + '</div>' +
+          '<span class="status-tag ' + esc(m.status) + '">' + esc(m.statusText) + '</span>' +
+        '</div>' +
+        '<div class="m-role">' + esc(m.role) + '</div>' +
+        '<div class="m-foot"><span>' + esc(m.task) + '</span><span class="tier">' + esc(m.tier) + '</span></div>' +
+      '</div>';
+    }
+    document.getElementById("roster").innerHTML = html;
+  }
+
+  function focusMember(id) {
+    currentFocusId = id;
+    for (var i = 0; i < state.team.length; i++) {
+      if (state.team[i].id === id) {
+        var m = state.team[i];
+        var clr = m.status === "working" ? "#86efac" : "#cbd5e1";
+        document.getElementById("focusBar").innerHTML =
+          '<strong>' + esc(m.name) + '</strong> · <span style="color:' + clr + '">' + esc(m.statusText) + '</span>（' + esc(m.tier) + '）' +
+          '<div class="desc">当前：' + esc(m.task) + '<br>职责：' + esc(m.role) + '</div>';
+        return;
+      }
+    }
+  }
+
+  var deskNodes = document.querySelectorAll(".desk-node");
+  for (var k = 0; k < deskNodes.length; k++) {
+    deskNodes[k].addEventListener("click", function () {
+      focusMember(this.getAttribute("data-id"));
+    });
+  }
+
+  function fetchLatest(manual) {
+    var btn = document.getElementById("refreshBtn");
+    if (manual) btn.textContent = "刷新中…";
+    if (typeof fetch !== "function") {
+      renderAll(FALLBACK);
+      if (manual) btn.textContent = "刷新";
+      return;
+    }
+    fetch("/status.json?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (d) {
+        renderAll(d);
+        if (manual) {
+          btn.textContent = "已最新";
+          setTimeout(function () { btn.textContent = "刷新"; }, 1200);
+        }
+      })
+      .catch(function () {
+        renderAll(state);
+        if (manual) {
+          btn.textContent = "已重试";
+          setTimeout(function () { btn.textContent = "刷新"; }, 1200);
+        }
+      });
+  }
+
+  document.getElementById("refreshBtn").addEventListener("click", function () {
+    fetchLatest(true);
+  });
+
+  renderAll(FALLBACK);
+  fetchLatest(false);
+})();
+</script>
+</body>
+</html>
