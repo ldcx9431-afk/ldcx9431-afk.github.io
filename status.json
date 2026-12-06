@@ -1,11 +1,11 @@
 {
-  "updatedAt": "12-06 13:37",
-  "focus": "进行中：AI 舌诊微信小程序调研与项目计划书",
+  "updatedAt": "12-06 13:47",
+  "focus": "已交付：《AI 舌诊微信小程序项目计划书》",
   "projects": [
     {
-      "status": "active",
+      "status": "done",
       "title": "AI 舌诊微信小程序",
-      "note": "市场调研员正在调研竞品、合规红线并撰写计划书"
+      "note": "市场调研员已完成 8 大模块项目计划书交付"
     },
     {
       "status": "done",
@@ -24,8 +24,8 @@
     }
   ],
   "team": [
-    { "id": "admin", "name": "admin", "zone": "总控", "color": "#2563EB", "status": "working", "shortTask": "跟进调研中", "detail": "已向市场调研员派发「AI舌诊微信小程序」调研与计划书任务，待回收质检" },
-    { "id": "market", "name": "市场调研", "zone": "商业", "color": "#4F46E5", "status": "working", "shortTask": "AI舌诊调研中", "detail": "正在开展 AI 舌诊微信小程序市场调研、微信合规评估与项目计划书撰写" },
+    { "id": "admin", "name": "admin", "zone": "总控", "color": "#2563EB", "status": "standby", "shortTask": "在线待命", "detail": "已完成 AI 舌诊计划书质检汇总与看板同步，随时接单派发" },
+    { "id": "market", "name": "市场调研", "zone": "商业", "color": "#4F46E5", "status": "standby", "shortTask": "已交计划书", "detail": "已交付《AI 舌诊微信小程序项目计划书》，随时待命下一项调研" },
     { "id": "novel", "name": "网文运营", "zone": "内容", "color": "#EA580C", "status": "standby", "shortTask": "待命中", "detail": "长篇网文精修润色、成文终审与发书排期" },
     { "id": "script", "name": "剧本改编", "zone": "短剧", "color": "#0891B2", "status": "standby", "shortTask": "待命中", "detail": "网文拆解与 90–120 秒高密度短剧剧本" },
     { "id": "storyboard", "name": "分镜导演", "zone": "短剧", "color": "#CA8A04", "status": "standby", "shortTask": "待命中", "detail": "单集 12–18 镜静态分镜与首尾帧构图" },
