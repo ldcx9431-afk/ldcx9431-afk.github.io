@@ -1,7 +1,12 @@
 {
-  "updatedAt": "12-06 13:23",
-  "focus": "已完成移动端看板极简美学改版",
+  "updatedAt": "12-06 13:37",
+  "focus": "进行中：AI 舌诊微信小程序调研与项目计划书",
   "projects": [
+    {
+      "status": "active",
+      "title": "AI 舌诊微信小程序",
+      "note": "市场调研员正在调研竞品、合规红线并撰写计划书"
+    },
     {
       "status": "done",
       "title": "团队进度看板",
@@ -19,7 +24,8 @@
     }
   ],
   "team": [
-    { "id": "admin", "name": "admin", "zone": "总控", "color": "#2563EB", "status": "working", "shortTask": "在线统筹", "detail": "负责任务派发、交付质检与看板同步" },
+    { "id": "admin", "name": "admin", "zone": "总控", "color": "#2563EB", "status": "working", "shortTask": "跟进调研中", "detail": "已向市场调研员派发「AI舌诊微信小程序」调研与计划书任务，待回收质检" },
+    { "id": "market", "name": "市场调研", "zone": "商业", "color": "#4F46E5", "status": "working", "shortTask": "AI舌诊调研中", "detail": "正在开展 AI 舌诊微信小程序市场调研、微信合规评估与项目计划书撰写" },
     { "id": "novel", "name": "网文运营", "zone": "内容", "color": "#EA580C", "status": "standby", "shortTask": "待命中", "detail": "长篇网文精修润色、成文终审与发书排期" },
     { "id": "script", "name": "剧本改编", "zone": "短剧", "color": "#0891B2", "status": "standby", "shortTask": "待命中", "detail": "网文拆解与 90–120 秒高密度短剧剧本" },
     { "id": "storyboard", "name": "分镜导演", "zone": "短剧", "color": "#CA8A04", "status": "standby", "shortTask": "待命中", "detail": "单集 12–18 镜静态分镜与首尾帧构图" },
@@ -27,7 +33,6 @@
     { "id": "prompt", "name": "视频提示词", "zone": "短剧", "color": "#0D9488", "status": "standby", "shortTask": "待命中", "detail": "即梦 / 可灵图生视频提示词与运镜调优" },
     { "id": "stickman", "name": "火柴人导演", "zone": "视频", "color": "#E11D48", "status": "standby", "shortTask": "待命中", "detail": "B2 彩色手绘风火柴人短片与自动成片" },
     { "id": "3d", "name": "3D文创选品", "zone": "商业", "color": "#7C3AED", "status": "standby", "shortTask": "待命中", "detail": "热点文创玩具与 3D 打印商业选品分析" },
-    { "id": "market", "name": "市场调研", "zone": "商业", "color": "#4F46E5", "status": "standby", "shortTask": "待命中", "detail": "创业构想调研、竞品拆解与商业可行性" },
     { "id": "memory", "name": "记忆管理", "zone": "中枢", "color": "#DC2626", "status": "standby", "shortTask": "待命中", "detail": "团队每日记忆巡检与共享知识库维护" }
   ]
 }
