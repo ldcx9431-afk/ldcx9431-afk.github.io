@@ -303,6 +303,48 @@
     text-overflow: ellipsis;
   }
 
+  /* Owner Status Card */
+  .owner-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 13px 15px;
+    box-shadow: var(--shadow);
+  }
+  .owner-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .owner-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .owner-badge {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--blue);
+    background: var(--blue-bg);
+    padding: 2px 9px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+  .owner-line {
+    font-size: 12.5px;
+    color: var(--sub);
+    margin-top: 7px;
+  }
+  .owner-pending {
+    font-size: 12px;
+    color: var(--text);
+    background: var(--card-soft);
+    border-radius: 10px;
+    padding: 7px 10px;
+    margin-top: 8px;
+  }
+
   .foot {
     text-align: center;
     font-size: 11px;
@@ -374,13 +416,26 @@
       </button>
     </div>
     <div class="hero-sub">
-      <span class="pill"><span class="dot"></span><span id="statusSummary">1 运行中 · 9 待命</span></span>
-      <span id="syncTime" class="sync-time">同步于 12-06 13:23</span>
+      <span class="pill"><span class="dot"></span><span id="statusSummary">1 运行中 · 4 待命</span></span>
+      <span id="syncTime" class="sync-time">同步于 12-08 11:41（北京时间）</span>
     </div>
     <div class="focus-chip">
       <span class="focus-tag">动态</span>
-      <span id="focusText" class="focus-text">已完成移动端看板极简美学改版</span>
+      <span id="focusText" class="focus-text">团队已精简为 5 人并同步最新「我的状态」与工作进展</span>
     </div>
+  </section>
+
+  <div class="sec-head">
+    <h2 class="sec-title">我的状态</h2>
+    <span class="sec-hint">主理人当前焦点与待确认</span>
+  </div>
+  <section id="ownerCard" class="owner-card">
+    <div class="owner-top">
+      <span id="ownerName" class="owner-name">主理人（我的状态）</span>
+      <span id="ownerBadge" class="owner-badge">在线沟通中</span>
+    </div>
+    <div id="ownerFocus" class="owner-line">当前聚焦：知识库整理与研发待办推进</div>
+    <div id="ownerPending" class="owner-pending">待处理：开启手机端外网访问配对；确认协作邀请</div>
   </section>
 
   <div class="sec-head">
@@ -394,7 +449,7 @@
   </div>
   <section id="projects" class="list-card"></section>
 
-  <p class="foot">团队实时快照 · 轻量化移动版</p>
+  <p class="foot">静态快照看板 · 需手动或定时推送刷新（非实时长连接）</p>
 </main>
 
 <div id="mask" class="mask" role="dialog" aria-modal="true" aria-hidden="true">
@@ -414,24 +469,26 @@
 <script>
 (function () {
   var FALLBACK = {
-    updatedAt: "12-06 13:23",
-    focus: "已完成移动端看板极简美学改版",
+    updatedAt: "12-08 11:41（北京时间）",
+    focus: "团队已精简为 5 人并同步最新「我的状态」与工作进展",
+    owner: {
+      name: "主理人（我的状态）",
+      statusText: "在线沟通中",
+      focus: "知识库整理与研发待办推进",
+      pending: "待处理：开启手机端外网访问配对；确认协作邀请"
+    },
     projects: [
-      { status: "done", title: "团队进度看板", note: "已上线根域名，适配微信竖屏浏览" },
-      { status: "done", title: "OpenFilm Studio", note: "本地影视工作台部署与验证就绪" },
-      { status: "done", title: "《孔融让梨》短片", note: "竖屏成片与横屏样片均已归档" }
+      { status: "done", title: "团队架构精简与研发补位", note: "归拢冗余角色为 5 人团队，新增程序开发工程师" },
+      { status: "done", title: "个人知识库与待办中枢整理", note: "完成生命周期分类、总待办梳理与离线阅读包导出" },
+      { status: "done", title: "本地研发工具与容灾恢复", note: "Codex 升级与连通修复完成，已开启备用模型自动恢复" },
+      { status: "done", title: "AI 舌诊小程序项目计划书", note: "市场调研员已完成 8 大模块项目计划书交付" }
     ],
     team: [
-      { id: "admin", name: "admin", zone: "总控", color: "#2563EB", status: "working", shortTask: "在线统筹", detail: "负责任务派发、交付质检与看板同步" },
-      { id: "novel", name: "网文运营", zone: "内容", color: "#EA580C", status: "standby", shortTask: "待命中", detail: "长篇网文精修润色、成文终审与发书排期" },
-      { id: "script", name: "剧本改编", zone: "短剧", color: "#0891B2", status: "standby", shortTask: "待命中", detail: "网文拆解与 90–120 秒高密度短剧剧本" },
-      { id: "storyboard", name: "分镜导演", zone: "短剧", color: "#CA8A04", status: "standby", shortTask: "待命中", detail: "单集 12–18 镜静态分镜与首尾帧构图" },
-      { id: "asset", name: "角色资产", zone: "短剧", color: "#DB2777", status: "standby", shortTask: "待命中", detail: "角色锁脸三视图、场景概念图与资产库" },
-      { id: "prompt", name: "视频提示词", zone: "短剧", color: "#0D9488", status: "standby", shortTask: "待命中", detail: "即梦 / 可灵图生视频提示词与运镜调优" },
-      { id: "stickman", name: "火柴人导演", zone: "视频", color: "#E11D48", status: "standby", shortTask: "待命中", detail: "B2 彩色手绘风火柴人短片与自动成片" },
-      { id: "3d", name: "3D文创选品", zone: "商业", color: "#7C3AED", status: "standby", shortTask: "待命中", detail: "热点文创玩具与 3D 打印商业选品分析" },
-      { id: "market", name: "市场调研", zone: "商业", color: "#4F46E5", status: "standby", shortTask: "待命中", detail: "创业构想调研、竞品拆解与商业可行性" },
-      { id: "memory", name: "记忆管理", zone: "中枢", color: "#DC2626", status: "standby", shortTask: "待命中", detail: "团队每日记忆巡检与共享知识库维护" }
+      { id: "admin", name: "admin", zone: "总控", color: "#2563EB", status: "working", shortTask: "已同步最新状态", detail: "团队总控与环境维护：负责任务派发、交付质检及状态看板同步" },
+      { id: "dev", name: "程序开发", zone: "研发", color: "#059669", status: "standby", shortTask: "待命接单", detail: "全栈程序开发、既有工程维护重构、小程序/iOS/Web 研发与联调测试" },
+      { id: "novel", name: "网文运营", zone: "内容", color: "#EA580C", status: "standby", shortTask: "待命中", detail: "长篇网文精修润色、成文终审把关与发书排期运营" },
+      { id: "market", name: "市场调研", zone: "商业", color: "#4F46E5", status: "standby", shortTask: "待命中", detail: "商业可行性调研、项目计划书撰写与 3D 文创选品分析" },
+      { id: "drama", name: "AI短剧", zone: "短剧", color: "#DB2777", status: "standby", shortTask: "待命中", detail: "统管 AI 短剧剧本拆解、锁脸视觉资产、分镜首尾帧及视频提示词" }
     ]
   };
 
@@ -459,6 +516,12 @@
     document.getElementById("statusSummary").textContent = working + " 运行中 · " + standby + " 待命";
     document.getElementById("syncTime").textContent = "同步于 " + (state.updatedAt || "刚刚");
     document.getElementById("focusText").textContent = state.focus || "全员在线待命";
+
+    var owner = state.owner || FALLBACK.owner;
+    document.getElementById("ownerName").textContent = owner.name || "主理人（我的状态）";
+    document.getElementById("ownerBadge").textContent = owner.statusText || "在线";
+    document.getElementById("ownerFocus").textContent = "当前聚焦：" + (owner.focus || "待定");
+    document.getElementById("ownerPending").textContent = owner.pending || "暂无待处理确认项";
 
     var gHtml = "";
     for (var j = 0; j < team.length; j++) {
